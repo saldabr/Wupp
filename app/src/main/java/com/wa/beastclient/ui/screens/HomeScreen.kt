@@ -540,6 +540,8 @@ internal fun rememberHomePagerChrome(
 fun HomeScreen(
     viewModel: MainViewModel,
     onOpenChat: (String) -> Unit,
+    onOpenClaude: () -> Unit = {},
+    onOpenClaudeSettings: () -> Unit = {},
     onOpenContactInfo: (String) -> Unit = {},
     currentTab: Int = 0,
     onSelectTab: (Int) -> Unit = {},
@@ -1958,7 +1960,8 @@ fun HomeScreen(
                     showContactQrSheet = true
                 },
                 onOpenNavBarEditor = { showNavBarEditor = true },
-                onOpenFeedback = { activeFeedbackType = it }
+                onOpenFeedback = { activeFeedbackType = it },
+                onOpenClaudeSettings = onOpenClaudeSettings
             )
         }
 
@@ -2036,6 +2039,7 @@ fun HomeScreen(
                                 ChatsTabContent(
                                     chats = if (isGroupsTab) groupsChats else chats,
                                     allChats = allChats,
+                                    onOpenClaude = onOpenClaude,
                                     selectedChip = if (isGroupsTab) selectedGroupsChip else selectedChip,
                                     unreadChipCount = if (isGroupsTab) unreadGroupsCount else unreadChatsCount,
                                     ftsHits = ftsHits,
@@ -3930,6 +3934,7 @@ private val DEFAULT_AVATAR_FG_LIGHT = Color(0xFFFFFFFF)
 private fun ChatsTabContent(
     chats: List<ChatEntity>,
     allChats: List<ChatEntity>,
+    onOpenClaude: () -> Unit = {},
     selectedChip: HomeFilterChip,
     /** Same number as this tab's badge in the bottom bar. */
     unreadChipCount: Int,
@@ -4036,6 +4041,20 @@ private fun ChatsTabContent(
             ),
         contentPadding = PaddingValues(bottom = bottomPadding)
     ) {
+        item(key = "claude_fixed_chat") {
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenClaude).padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(color = colors.pillActiveBg, shape = CircleShape, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = "Claude", tint = colors.accentGreen, modifier = Modifier.padding(13.dp))
+                }
+                Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text("Claude", color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                    Text("Conversa pelo gateway doméstico", color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
         // 14-Day Primary Heartbeat countdown warning banner (>= 10 days elapsed)
         if (heartbeat.isWarningActive) {
             item(key = "heartbeat_warning") {
@@ -7297,6 +7316,7 @@ private enum class SettingsCategory(
 @Composable
 private fun ToolsVaultTab(
     viewModel: MainViewModel,
+    onOpenClaudeSettings: () -> Unit = {},
     listState: LazyListState,
     bottomPadding: Dp = 96.dp,
     savedHistoryCount: Int = 0,
@@ -7644,6 +7664,24 @@ private fun ToolsVaultTab(
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (!isSearching) {
+                item(key = "claude_settings_card") {
+                    Surface(
+                        color = colors.elevatedBar,
+                        shape = RoundedCornerShape(WuppRadius.XLarge),
+                        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenClaudeSettings)
+                    ) {
+                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = "Claude", tint = colors.accentGreen, modifier = Modifier.size(26.dp))
+                            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                                Text("Claude", color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                                Text("Gateway doméstico ou API da Anthropic", color = colors.textSecondary)
+                            }
+                            TextButton(onClick = onOpenClaudeSettings) { Text("Configurar", color = colors.accentGreen) }
+                        }
+                    }
+                }
+            }
             if (!isSearching && (selectedCategory == SettingsCategory.ALL || selectedCategory == SettingsCategory.ACCOUNT)) {
                 item(key = "patch_section_profile_card") {
                     val ownAvatarPath = remember(bridgeStatus.ownJid, allChats) {
@@ -10606,4 +10644,3 @@ private fun DirectoryPerson.toPickerChat(): ChatEntity = ChatEntity(
     isFavorite = isSaved,
     lastMessageTimestamp = lastMessageTimestamp
 )
-

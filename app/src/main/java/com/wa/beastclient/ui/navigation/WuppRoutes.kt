@@ -12,6 +12,9 @@ sealed interface WuppRoute : NavKey {
     data object Home : WuppRoute
 
     @Serializable
+    data object Claude : WuppRoute
+
+    @Serializable
     data class Chat(val chatJid: String) : WuppRoute
 
     @Serializable
@@ -21,6 +24,7 @@ sealed interface WuppRoute : NavKey {
 /** Short screen name for the slow-frame log ("home", "chat", "contact_info"). Never a JID. */
 fun perfScreenLabel(key: NavKey?): String = when (key) {
     null, WuppRoute.Home -> "home"
+    WuppRoute.Claude -> "claude"
     is WuppRoute.Chat -> "chat"
     is WuppRoute.ContactInfo -> "contact_info"
     else -> "other"
