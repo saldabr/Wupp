@@ -1962,7 +1962,6 @@ fun HomeScreen(
                 },
                 onOpenNavBarEditor = { showNavBarEditor = true },
                 onOpenFeedback = { activeFeedbackType = it },
-                onOpenClaude = onOpenClaude,
                 onOpenClaudeSettings = { showClaudeSettings = true }
             )
         }
@@ -7321,7 +7320,6 @@ private enum class SettingsCategory(
 @Composable
 private fun ToolsVaultTab(
     viewModel: MainViewModel,
-    onOpenClaude: () -> Unit = {},
     onOpenClaudeSettings: () -> Unit = {},
     listState: LazyListState,
     bottomPadding: Dp = 96.dp,
@@ -7681,9 +7679,9 @@ private fun ToolsVaultTab(
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = "Claude", tint = colors.accentGreen, modifier = Modifier.size(26.dp))
                             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                                 Text("Claude", color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
-                                Text("Configurar gateway doméstico", color = colors.textSecondary)
+                                Text("Gateway doméstico ou API da Anthropic", color = colors.textSecondary)
                             }
-                            TextButton(onClick = onOpenClaude) { Text("Abrir", color = colors.accentGreen) }
+                            TextButton(onClick = onOpenClaudeSettings) { Text("Configurar", color = colors.accentGreen) }
                         }
                     }
                 }
