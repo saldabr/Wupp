@@ -70,6 +70,7 @@ import com.wa.beastclient.ui.screens.ChatScreen
 import com.wa.beastclient.ui.screens.ContactInfoScreen
 import com.wa.beastclient.ui.screens.FirstInstallSetupScreen
 import com.wa.beastclient.ui.screens.HomeScreen
+import com.wa.beastclient.ui.screens.ClaudeConversationScreen
 import com.wa.beastclient.ui.screens.LinkDeviceScreen
 import com.wa.beastclient.ui.theme.LocalWaColors
 import com.wa.beastclient.ui.theme.LocaleHelper
@@ -584,6 +585,8 @@ open class MainActivity : FragmentActivity() {
                                         HomeScreen(
                                             viewModel = vm,
                                             onOpenChat = { jid -> WuppBackStackOps.openChat(backStack, jid) },
+                                            onOpenClaude = { if (backStack.lastOrNull() != WuppRoute.Claude) backStack.add(WuppRoute.Claude) },
+                                            onOpenClaudeSettings = { /* Settings dialog is shown by HomeScreen callback state. */ },
                                             onOpenContactInfo = { jid -> WuppBackStackOps.openContactInfo(backStack, jid) },
                                             currentTab = homeTab,
                                             onSelectTab = { homeTab = it },
@@ -647,6 +650,9 @@ open class MainActivity : FragmentActivity() {
                                         onBack = { WuppBackStackOps.popBack(backStack) },
                                         onOpenChat = { jid -> WuppBackStackOps.pushChat(backStack, jid) }
                                     )
+                                }
+                                entry<WuppRoute.Claude> {
+                                    ClaudeConversationScreen(onBack = { WuppBackStackOps.popBack(backStack) })
                                 }
                             }
                         )
