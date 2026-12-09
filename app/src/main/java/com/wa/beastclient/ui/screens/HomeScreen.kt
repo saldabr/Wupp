@@ -641,7 +641,6 @@ fun HomeScreen(
     var editProfileRequestNonce by remember { mutableIntStateOf(0) }
     var overflowExpanded by remember { mutableStateOf(false) }
     var showPairingDialog by remember { mutableStateOf(false) }
-    var showClaudeSettings by remember { mutableStateOf(false) }
     var showQuickContactPicker by remember { mutableStateOf(false) }
     var showMultiSendComposer by remember { mutableStateOf(false) }
     var showContactQrSheet by remember { mutableStateOf(false) }
@@ -1962,7 +1961,7 @@ fun HomeScreen(
                 },
                 onOpenNavBarEditor = { showNavBarEditor = true },
                 onOpenFeedback = { activeFeedbackType = it },
-                onOpenClaudeSettings = { showClaudeSettings = true }
+                onOpenClaudeSettings = onOpenClaudeSettings
             )
         }
 
@@ -3188,9 +3187,6 @@ fun HomeScreen(
                     pendingDeleteJids = listOf(activePeek.jid)
                 }
             )
-        }
-        if (showClaudeSettings) {
-            ClaudeSettingsDialog(onDismiss = { showClaudeSettings = false })
         }
     }
 }

@@ -71,6 +71,7 @@ import com.wa.beastclient.ui.screens.ContactInfoScreen
 import com.wa.beastclient.ui.screens.FirstInstallSetupScreen
 import com.wa.beastclient.ui.screens.HomeScreen
 import com.wa.beastclient.ui.screens.ClaudeConversationScreen
+import com.wa.beastclient.ui.screens.ClaudeSettingsDialog
 import com.wa.beastclient.ui.screens.LinkDeviceScreen
 import com.wa.beastclient.ui.theme.LocalWaColors
 import com.wa.beastclient.ui.theme.LocaleHelper
@@ -295,6 +296,7 @@ open class MainActivity : FragmentActivity() {
             val updateState by vm.updateState.collectAsStateWithLifecycle()
             val showUpdatePrompt by vm.showUpdatePrompt.collectAsStateWithLifecycle()
             var setupDone by remember { mutableStateOf(initialSetupDone) }
+            var showClaudeSettings by remember { mutableStateOf(false) }
             val backStack = rememberNavBackStack(WuppRoute.Home)
             // Tell the slow-frame log which screen is showing.
             val perfScreen = com.wa.beastclient.ui.navigation.perfScreenLabel(backStack.lastOrNull())
@@ -586,7 +588,7 @@ open class MainActivity : FragmentActivity() {
                                             viewModel = vm,
                                             onOpenChat = { jid -> WuppBackStackOps.openChat(backStack, jid) },
                                             onOpenClaude = { if (backStack.lastOrNull() != WuppRoute.Claude) backStack.add(WuppRoute.Claude) },
-                                            onOpenClaudeSettings = { /* Settings dialog is shown by HomeScreen callback state. */ },
+                                            onOpenClaudeSettings = { showClaudeSettings = true },
                                             onOpenContactInfo = { jid -> WuppBackStackOps.openContactInfo(backStack, jid) },
                                             currentTab = homeTab,
                                             onSelectTab = { homeTab = it },
@@ -656,6 +658,10 @@ open class MainActivity : FragmentActivity() {
                                 }
                             }
                         )
+
+                        if (showClaudeSettings) {
+                            ClaudeSettingsDialog(onDismiss = { showClaudeSettings = false })
+                        }
                     }
                 }
 
